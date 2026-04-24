@@ -1,0 +1,33 @@
+version: '3.8'
+
+services:
+  questdb:
+    image: questdb/questdb:latest
+    ports:
+      - "9000:9000"
+      - "9009:9009"
+      - "8812:8812"
+      - "9003:9003"
+    environment:
+      # Optional tuning to see data faster in QuestDB for this high-frequency use case
+      - QDB_CAIRO_COMMIT_LAG=100
+      - QDB_CAIRO_MAX_UNCOMMITTED_ROWS=10000
+    volumes:
+      - questdb-data:/root/.questdb
+
+  stats-pusher:
+    build: .
+    environment:
+      - QUESTDB_HOST=questdb
+      - QUESTDB_PORT=9009
+      - PROC_DIR=/host/proc
+    volumes:
+      # Mount the host machine's /proc to read real host stats instead of container stats
+      - /proc:/host/proc:ro
+    depends_on:
+      - questdb
+    # Restart automatically if it fails to connect to QuestDB during startup
+    restart: on-failure
+
+volumes:
+  questdb-data:

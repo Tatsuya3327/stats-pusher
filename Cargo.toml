@@ -1,0 +1,9 @@
+[package]
+name = "stats-pusher"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "time", "fs", "io-util"] }
+anyhow = "1.0"
+questdb-rs = "6.1.0"
